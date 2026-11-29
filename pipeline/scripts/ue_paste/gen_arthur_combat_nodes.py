@@ -13,7 +13,7 @@ Run: python gen_arthur_combat_nodes.py -> Arthur_Combat_Nodes.txt
 import os
 
 from gen_lockon_nodes import g, tick_seq
-from t3d import Node
+from t3d import Node, ENGINE
 
 L = g.link
 COMBAT = "/Game/Characters/ArthurPipeline/Combat"
@@ -34,7 +34,7 @@ g.comment("Combat", X0 - 80, Y0 - 140, 4200, 1500,
           "Sword hits (once per swing, in the swing's hit window, to the nearest Enemy in front within 2.3 m) "
           "and taking hits (roll = no damage in its first half; 6 bites restarts the level).")
 
-mesh = g.get("CbMesh", "Mesh", X0, Y0 + 300, "object", owner="Character")
+mesh = g.get("CbMesh", "Mesh", X0, Y0 + 300, "object", obj=ENGINE.format("SkeletalMeshComponent"), owner="Character")
 anim = g.fn("CbAnim", "SkeletalMeshComponent", "GetAnimInstance", X0 + 200, Y0 + 300, outs={"ReturnValue": "o:AnimInstance"})
 L(mesh["Mesh"], anim["self"])
 seq = g.seq("Swings", X0 + 260, Y0, n=3)

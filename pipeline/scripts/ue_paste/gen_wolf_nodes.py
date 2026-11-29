@@ -17,7 +17,7 @@ to Arthur's run (500 cm/s in BP_Arthur).
 Run: python gen_wolf_nodes.py -> Wolf_AI_Nodes.txt
 """
 import os
-from t3d import G, Node
+from t3d import G, Node, ENGINE
 
 ARTHUR = "/Game/Characters/ArthurPipeline/BP_Arthur.BP_Arthur_C"
 MAX_HP = 4.0            # sword hits: 1 + 1 + 2 -> one full combo finishes a wolf
@@ -65,7 +65,7 @@ attackers = g.var("Attackers", "AttackersNow", "i", 520, 1760, owner_bp=ARTHUR)
 L(arthur["AsBP Arthur"], attackers["self"])
 t_get = g.var("T", "T", "f", 0, 1850)
 hold_get = g.var("Hold", "HoldingToken", "b", 0, 1950)
-cms = g.get("CMC", "CharacterMovement", 0, 2050, "object", owner="Character")
+cms = g.get("CMC", "CharacterMovement", 0, 2050, "object", obj=ENGINE.format("CharacterMovementComponent"), owner="Character")
 visual = g.var("Visual", "Visual", "o:SceneComponent", 0, 2150)
 body = g.var("Body", "Body", "o:StaticMeshComponent", 0, 2250)
 

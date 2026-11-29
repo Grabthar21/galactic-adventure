@@ -98,7 +98,7 @@ if new:
         c.set_editor_property("relative_location", unreal.Vector(*loc))
         c.set_editor_property("relative_scale3d", unreal.Vector(size[0] / 100, size[1] / 100, size[2] / 100))
         c.set_editor_property("relative_rotation", unreal.Rotator(roll=rot[2], pitch=rot[0], yaw=rot[1]))
-        c.set_editor_property("collision_profile_name", "NoCollision")
+        c.set_collision_profile_name("NoCollision")
         if grey:
             c.set_editor_property("override_materials", [grey])
     report.append(f"created {path} with stand-in parts: {', '.join(PARTS)}")
