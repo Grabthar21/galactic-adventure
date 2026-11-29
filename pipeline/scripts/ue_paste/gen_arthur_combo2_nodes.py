@@ -18,8 +18,8 @@ from t3d import G, Node, ENGINE
 
 C = "/Game/Characters/ArthurPipeline/Combat"
 HITS = [  # montage, rate, strike (montage s), chain point (montage s), damage
-    ("AM_Hit1", 1.35, 0.63, 0.77, 1.0),
-    ("AM_Hit2", 1.35, 0.67, 0.80, 1.0),
+    ("AM_Hit1", 1.35, 0.63, 0.767, 1.0),   # chain at frame 24 = where AM_Hit2b's first frame was matched
+    ("AM_Hit2b", 1.35, 0.233, 0.367, 1.0),  # starts on hit 1's frame-24 pose, 6-frame bridge into the backhand
     ("AM_Hit3", 1.25, 1.00, None, 2.0),
 ]
 REACH, FRONT = 230.0, 0.3
@@ -150,7 +150,7 @@ chain(0, br_a["then"], 780, 0)
 # B: during hit 2 -> wait for its chain point, then hit 3
 br_b = g.branch("B", 520, 520)
 L(br_a["else"], br_b["execute"])
-L(playing("Is2", "AM_Hit2", 520, 680)["ReturnValue"], br_b["Condition"])
+L(playing("Is2", "AM_Hit2b", 520, 680)["ReturnValue"], br_b["Condition"])
 chain(1, br_b["then"], 780, 520)
 # C: nothing playing -> hit 1
 any_p = g.fn("Any", "AnimInstance", "IsAnyMontagePlaying", 520, 1180, outs={"ReturnValue": "b"})
