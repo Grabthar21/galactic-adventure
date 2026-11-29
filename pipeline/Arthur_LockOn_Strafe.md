@@ -13,8 +13,8 @@ Anything can be a target by giving the actor the tag **`Lockable`**. The wolf wi
 | Lock-on nodes in BP_Arthur (`Arthur_Combat_Nodes.txt`, with sword hits and taking hits) | **installed, compiles clean; play-tested**: Tab locks onto the nearest wolf/post, camera and Arthur turn to it, A/D circle it |
 | Two practice posts (`Gameplay/LockOnTest` in L_Farm_Blockout) | placed |
 | Strafe clips `A_Arthur_LockOn_Right` (Mixamo "Sword And Shield Strafe", 0.97 m/s) and `_Left` (mirrored) | **imported** to `/Game/Characters/ArthurPipeline/LockOn/` (in-place, root locked) |
-| `BS_Arthur_LockOn` (Direction x Speed; idle row, Manny walk 150 / run 500 forward, strafes at 97 and 500 cm/s) | **built, 11 samples** (set from Python; works in UE 5.4) |
-| ABP_Arthur > Locomotion > Walk / Run | **now plays BS_Arthur_LockOn** with Direction = Calculate Direction(Velocity, Character rotation), Speed = GroundSpeed. Old BS_MM_WalkRun player left in the state, disconnected. Multi-threaded anim update turned off for ABP_Arthur (the rotation read isn't thread-safe) |
+| `BS_Arthur_LockOn` (Direction x Speed; idle row, Manny walk 150 / run 500 forward, strafes at 97 and 500 cm/s) | 11 samples set from Python, **but samples it as a reference pose in game**: needs rebuilding in the editor |
+| ABP_Arthur > Locomotion > Walk / Run | **reverted 29 Nov to BS_MM_WalkRun**: with BS_Arthur_LockOn connected, Arthur slid in the reference (T/A) pose while moving, and swings looked broken on top of it. The BS_Arthur_LockOn player + Calculate Direction nodes are still in the state, disconnected. Suspect: blend-space samples set from Python don't build the blend space's runtime data; rebuild it in the blend space editor before reconnecting. Multi-threaded anim update is off for ABP_Arthur |
 | Walking backwards | **missing clip**: backing away while locked plays the sideways blend. Needs a Mixamo backwards walk |
 
 ## Tuning numbers (top of `gen_lockon_nodes.py`; re-run `gen_arthur_combat_nodes.py` to rebuild the paste file)
