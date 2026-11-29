@@ -10,6 +10,13 @@ ENGINE = "/Script/CoreUObject.Class'/Script/Engine.{}'"
 STRUCT = "/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.{}'"
 
 
+def _cls(owner):
+    """'Actor' -> Engine class path; '/Script/UMG.WidgetBlueprintLibrary' -> that module's class."""
+    if owner.startswith("/Script/"):
+        return f"/Script/CoreUObject.Class'{owner}'"
+    return ENGINE.format(owner)
+
+
 def _guid(seed):
     return hashlib.md5(seed.encode()).hexdigest().upper()
 
@@ -105,11 +112,11 @@ class Graph:
 
     def call(self, tag, owner, func, x, y, pure=False, self_ctx=False, target=None):
         ref = (f'FunctionReference=(MemberName="{func}",bSelfContext=True)' if self_ctx else
-               f'FunctionReference=(MemberParent="{ENGINE.format(owner)}",MemberName="{func}")')
+               f'FunctionReference=(MemberParent="{_cls(owner)}",MemberName="{func}")')
         n = Node(self, "/Script/BlueprintGraph.K2Node_CallFunction", self._n("CallFunction", tag), x, y, [ref])
         if not pure:
             n.pin("execute").pin("then", out=True)
-        n.pin("self", cat="object", obj=ENGINE.format(target or owner), friendly="Target")
+        n.pin("self", cat="object", obj=_cls(target or owner), friendly="Target")
         return n
 
     def get(self, tag, member, x, y, cat, sub="", obj=None, owner=None):

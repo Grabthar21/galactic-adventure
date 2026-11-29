@@ -7,6 +7,7 @@ Left Mouse:
                               being lost
   - during hit 2           -> hit 3 (leap finisher) the same way
   - no further click       -> the swing plays out fully and Arthur returns to guard
+Each hit first turns Arthur toward the mouse cursor (top-down camera aiming).
 Each hit deals its damage at its strike moment (Delay after the montage starts) to the nearest
 "Enemy" within REACH in front of Arthur. Sword shows in the hand while attacking and goes back
 to the hip 2.5 s after the last click.
@@ -64,6 +65,35 @@ def play(tag, montage, x, y):
 
 def delay(tag, seconds, x, y):
     return g.fn(tag, "KismetSystemLibrary", "Delay", x, y, {"Duration": ("f", seconds)}, pure=False)
+
+
+def aim(tag, x, y):
+    """Turn Arthur to face the point under the mouse cursor (on the ground plane at his height).
+    Returns (first, last) exec nodes."""
+    pcon = g.fn(f"{tag}PC", "GameplayStatics", "GetPlayerController", x, y + 200, {"PlayerIndex": ("i", 0)},
+                {"ReturnValue": "o:PlayerController"})
+    conv = g.fn(f"{tag}Mouse", "PlayerController", "ConvertMouseLocationToWorldSpace", x, y, outs={
+        "WorldLocation": "v", "WorldDirection": "v", "ReturnValue": "b"}, pure=False)
+    L(pcon["ReturnValue"], conv["self"])
+    far = g.math(f"{tag}Far", "Multiply_VectorFloat", x + 260, y + 200, {"A": "v", "B": ("d", 100000.0)}, "v")
+    L(conv["WorldDirection"], far["A"])
+    end = g.math(f"{tag}End", "Add_VectorVector", x + 460, y + 200, {"A": "v", "B": "v"}, "v")
+    L(conv["WorldLocation"], end["A"]); L(far["ReturnValue"], end["B"])
+    me_loc = g.fn(f"{tag}Me", "Actor", "K2_GetActorLocation", x + 460, y + 320, outs={"ReturnValue": "v"})
+    hit = g.fn(f"{tag}Plane", "KismetMathLibrary", "LinePlaneIntersection_OriginNormal", x + 680, y + 200,
+               {"LineStart": "v", "LineEnd": "v", "PlaneOrigin": "v", "PlaneNormal": ("v", (0, 0, 1))},
+               {"T": "f", "Intersection": "v", "ReturnValue": "b"})
+    L(conv["WorldLocation"], hit["LineStart"]); L(end["ReturnValue"], hit["LineEnd"]); L(me_loc["ReturnValue"], hit["PlaneOrigin"])
+    d = g.math(f"{tag}D", "Subtract_VectorVector", x + 900, y + 200, {"A": "v", "B": "v"}, "v")
+    L(hit["Intersection"], d["A"]); L(me_loc["ReturnValue"], d["B"])
+    flat = g.math(f"{tag}Flat", "Multiply_VectorVector", x + 1100, y + 200, {"A": "v", "B": ("v", (1, 1, 0))}, "v")
+    L(d["ReturnValue"], flat["A"])
+    rot = g.math(f"{tag}Rot", "Conv_VectorToRotator", x + 1300, y + 200, {"InVec": "v"}, "r")
+    L(flat["ReturnValue"], rot["InVec"])
+    face = g.fn(f"{tag}Face", "Actor", "K2_SetActorRotation", x + 300, y, {"NewRotation": "r", "bTeleportPhysics": ("b", False)},
+                {"ReturnValue": "b"}, pure=False)
+    L(rot["ReturnValue"], face["NewRotation"]); L(conv["then"], face["execute"])
+    return conv, face
 
 
 # ---------- shared strike: nearest Enemy in reach and in front takes PendingDamage ----------
@@ -141,8 +171,9 @@ def chain(i, from_branch_pin, x, y):
     br = g.branch(f"Still{i + 1}", x + 560, y)
     L(d["then"], br["execute"])
     L(playing(f"StillIs{i + 1}", m, x + 560, y + 160)["ReturnValue"], br["Condition"])
+    a0, a1 = aim(f"Aim{i + 2}", x + 820, y - 260)
     nxt = play(f"Play{i + 2}", HITS[i + 1][0], x + 820, y)
-    L(br["then"], nxt["execute"])
+    L(br["then"], a0["execute"]); L(a1["then"], nxt["execute"])
     strike_after(i + 1, nxt, x + 1120, y)
 
 
@@ -157,8 +188,9 @@ any_p = g.fn("Any", "AnimInstance", "IsAnyMontagePlaying", 520, 1180, outs={"Ret
 L(anim["ReturnValue"], any_p["self"])
 br_c = g.branch("C", 520, 1040)
 L(br_b["else"], br_c["execute"]); L(any_p["ReturnValue"], br_c["Condition"])
+a0, a1 = aim("Aim1", 780, 1300)
 p1 = play("Play1", "AM_Hit1", 780, 1100)
-L(br_c["else"], p1["execute"])
+L(br_c["else"], a0["execute"]); L(a1["then"], p1["execute"])
 strike_after(0, p1, 1080, 1100)
 
 # ---------- sword: hand while attacking, back to the hip 2.5 s after the last click ----------
