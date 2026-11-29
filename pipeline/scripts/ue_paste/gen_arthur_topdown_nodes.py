@@ -13,14 +13,14 @@ Run: python gen_arthur_topdown_nodes.py
 import os
 from t3d import G
 
-PITCH, YAW, DIST, FOV = -50.0, 45.0, 1100.0, 55.0
+PITCH, YAW, DIST, FOV = -50.0, 45.0, 1350.0, 55.0
 LAG, ROT_LAG = 8.0, 8.0
 ARM = "SpringArmComponent"
 
 g = G("Top")
 L = g.link
 g.comment("Box", -100, -160, 4700, 1300,
-          "Top-down camera (Diablo-style): cursor shown, fixed angled camera 11 m away; Q / E turn it 90 degrees; "
+          "Top-down camera (Diablo-style): cursor shown, fixed angled camera 13.5 m away; Q / E turn it 90 degrees; "
           "WASD follows the camera. Delete these nodes to return to the behind-the-shoulder camera.")
 
 pcon = g.fn("PC", "GameplayStatics", "GetPlayerController", 0, 300, {"PlayerIndex": ("i", 0)}, {"ReturnValue": "o:PlayerController"})
