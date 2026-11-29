@@ -4,7 +4,7 @@
   "hero": false,
   "class": "enemy",
   "height_cm": 75,
-  "stage": "design",
+  "stage": "stand-in",
   "version": 0,
   "style": {
     "group": "creature",
@@ -31,7 +31,8 @@
   },
   "pipeline": {
     "log": [
-      "2026-11-28: design + stand-in AI from the 2D wolf (pipeline/Wolf_Design.md). ue_wolf_setup.py + Wolf_AI_Nodes.txt ready; model source to be chosen (Blender by hand / Sprixen-Tripo with credits / Fab)."
+      "2026-11-28: design + stand-in AI from the 2D wolf (pipeline/Wolf_Design.md). ue_wolf_setup.py + Wolf_AI_Nodes.txt ready; model source to be chosen (Blender by hand / Sprixen-Tripo with credits / Fab).",
+      "2026-11-29: stand-in BP_Wolf built (/Game/Creatures/Wolf, block parts under Visual, tags Lockable+Enemy) with brain pasted; 3 placed at the farm wolf spawns in L_Farm_Blockout. Play-tested: idle/approach/circle/token/telegraph/lunge/bite/recover/stagger cycle works. Waiting on the user's reference picture/model for the real wolf."
     ]
   }
 }

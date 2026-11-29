@@ -1,4 +1,4 @@
-# Wolf — first enemy (3D, v1 design, 28 Nov 2026)
+# Wolf — first enemy (3D, v1 design, 28 Nov 2026; stand-in installed 29 Nov)
 
 The farm wolves from the opening (Option Omega: the wolf fight before the wolf-pup choice).
 This brings the 2D prototype's wolf (`scripts/wolf.gd`, playtested in the web build) into
@@ -52,7 +52,22 @@ model exists.
 
 All numbers sit at the top of the two generators; change and re-run to rebuild the paste files.
 
-## Henry steps (by remote)
+## Installed 29 Nov (play-tested by remote)
+- `/Game/Creatures/Wolf/BP_Wolf` (stand-in blocks) with the brain pasted; 3 wolves at the farm wolf spawns.
+- Seen working in play: idle until Arthur is within 18 m, approach, circle, take a token, crouch + red, leap, bite (Arthur 1 damage + knockback), recover, circle the other way; never more than 2 attackers; a sword swing does 1 damage and staggers; 6 bites restart the level.
+- Not yet seen: a full 3-hit combo (remote clicks are too irregular for the chain window), a wolf being defeated, the roll's i-frames. These need a hand test.
+
+### What the first install taught (fixed in the generators)
+- UE 5.4 Python has **no way to add Blueprint variables**. The pasted nodes don't create them either: create them in My Blueprint first (or right-click a red variable node > Create variable). Arthur: LockTarget (Actor), IsLockedOn, SwingDone1-3 (Boolean), PendingDamage, DamageTaken (Float), AttackersNow (Integer). Wolf: State (Name), T, CircleSign, DamageTaken (Float), HitPlayer, HoldingToken (Boolean).
+- Variable getters on other classes need their object type (Mesh, CharacterMovement) or the node errors.
+- `SetVectorParameterValueOnMaterials` belongs to **MeshComponent** (PrimitiveComponent dropped the nodes silently on paste).
+- `Get Current Level Name` is an action node in 5.4 (needs exec wires).
+- Decimal variables are double: write their pins as double.
+- Pasted casts arrive as action casts: right-click > **Convert to pure cast** after pasting.
+- `Calculate Direction` lives in AnimGraphRuntime (pasted reference to Engine was refused): add it by hand in the anim graph.
+- After pasting, nodes stay selected: click empty graph before pressing Delete on anything.
+
+## Henry steps (by remote, for a fresh install)
 1. Run `ue_arthur_combat_setup.py`, then `ue_wolf_setup.py`.
 2. Paste `Arthur_Combat_Nodes.txt` into BP_Arthur's Event Graph; compile, save.
 3. Open BP_Wolf, paste `Wolf_AI_Nodes.txt`; compile, save.
