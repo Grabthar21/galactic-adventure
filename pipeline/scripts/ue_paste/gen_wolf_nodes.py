@@ -78,7 +78,7 @@ def gt(tag, a_pin, b, x, y, op="Greater_DoubleDouble"):
 
 def to_state(tag, name, x, y):
     s = g.setv(f"S{tag}", "State", "n", x, y, value=name)
-    t = g.setv(f"T{tag}", "T", "f", x + 260, y, value=0.0)
+    t = g.setv(f"T{tag}", "T", "d", x + 260, y, value=0.0)
     L(s["then"], t["execute"])
     return s, t
 

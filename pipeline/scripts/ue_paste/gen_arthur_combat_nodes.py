@@ -108,7 +108,7 @@ for i, (am, a, b, d) in enumerate(SWINGS, start=1):
     br_now = g.branch(f"CbNow{i}", x + 1040, y + 80)
     L(br_early["else"], br_now["execute"]); L(now["ReturnValue"], br_now["Condition"])
     mark = g.setv(f"CbMark{i}", f"SwingDone{i}", "b", x + 1300, y + 80, value=True)
-    put = g.setv(f"CbPut{i}", "PendingDamage", "f", x + 1560, y + 80, value=d)
+    put = g.setv(f"CbPut{i}", "PendingDamage", "d", x + 1560, y + 80, value=d)
     L(br_now["then"], mark["execute"]); L(mark["then"], put["execute"]); L(put["then"], tagged["execute"])
 
 # ---------- taking a hit ----------
