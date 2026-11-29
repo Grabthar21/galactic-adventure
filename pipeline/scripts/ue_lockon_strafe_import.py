@@ -25,14 +25,15 @@ report = []
 
 def import_clip(path, name):
     ui = unreal.FbxImportUI()
-    ui.import_mesh = False
-    ui.import_animations = True
-    ui.import_materials = False
-    ui.import_textures = False
-    ui.skeleton = skel
-    ui.mesh_type_to_import = unreal.FBXImportType.FBXIT_ANIMATION
-    ui.anim_sequence_import_data.animation_length = unreal.FBXAnimationLengthImportType.FBXALIT_EXPORTED_TIME
-    ui.anim_sequence_import_data.import_bone_tracks = True
+    ui.set_editor_property("import_mesh", False)
+    ui.set_editor_property("import_animations", True)
+    ui.set_editor_property("import_materials", False)
+    ui.set_editor_property("import_textures", False)
+    ui.set_editor_property("skeleton", skel)
+    ui.set_editor_property("mesh_type_to_import", unreal.FBXImportType.FBXIT_ANIMATION)
+    ad = ui.get_editor_property("anim_sequence_import_data")
+    ad.set_editor_property("animation_length", unreal.FBXAnimationLengthImportType.FBXALIT_EXPORTED_TIME)
+    ad.set_editor_property("import_bone_tracks", True)
     t = unreal.AssetImportTask()
     t.filename = path
     t.destination_path = DEST
