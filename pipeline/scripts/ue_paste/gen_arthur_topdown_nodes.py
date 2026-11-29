@@ -19,7 +19,7 @@ ARM = "SpringArmComponent"
 
 g = G("Top")
 L = g.link
-g.comment("Box", -100, -160, 4200, 1300,
+g.comment("Box", -100, -160, 4700, 1300,
           "Top-down camera (Diablo-style): cursor shown, fixed angled camera 11 m away; Q / E turn it 90 degrees; "
           "WASD follows the camera. Delete these nodes to return to the behind-the-shoulder camera.")
 
@@ -57,7 +57,11 @@ for n in (follow, absr, set_rot0, arm_len, no_col, lag, lag_s, rlag, rlag_s):
     L(boom["CameraBoom"], n["self"])
 L(cam["FollowCamera"], fov["self"])
 L(ev["then"], cursor["execute"])
-g.chain(cursor, mode, no_look, set_ctrl0, follow, absr, set_rot0, arm_len, no_col, lag, lag_s, rlag, rlag_s, fov)
+# the game mode resets control rotation to the PlayerStart's after possession, so set it again a moment later
+again = g.fn("Again", "KismetSystemLibrary", "Delay", 4080, 0, {"Duration": ("f", 0.2)}, pure=False)
+set_ctrl1 = g.fn("SetCtrl1", "Controller", "SetControlRotation", 4340, 0, {"NewRotation": "r"}, pure=False)
+L(pcon["ReturnValue"], set_ctrl1["self"]); L(ctrl_rot0["ReturnValue"], set_ctrl1["NewRotation"])
+g.chain(cursor, mode, no_look, set_ctrl0, follow, absr, set_rot0, arm_len, no_col, lag, lag_s, rlag, rlag_s, fov, again, set_ctrl1)
 
 # ---------- Q / E: turn the camera 90 degrees ----------
 cur = g.fn("CurRot", "SceneComponent", "K2_GetComponentRotation", 0, 760, outs={"ReturnValue": "r"})
@@ -77,7 +81,8 @@ for key, delta, x in (("Q", -90.0, 500), ("E", 90.0, 2200)):
     L(ny["ReturnValue"], krot["Yaw"])
     sctrl = g.fn(f"SetCtrl{key}", "Controller", "SetControlRotation", x + 560, 640, {"NewRotation": "r"}, pure=False)
     L(pcon["ReturnValue"], sctrl["self"]); L(krot["ReturnValue"], sctrl["NewRotation"])
-    L(k["Pressed"], srot["execute"]); L(srot["then"], sctrl["execute"])
+    # control rotation first: both read the boom before it turns (pure nodes re-run per use)
+    L(k["Pressed"], sctrl["execute"]); L(sctrl["then"], srot["execute"])
 
 if __name__ == "__main__":
     nodes, links = g.check()

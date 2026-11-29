@@ -72,7 +72,7 @@ def aim(tag, x, y):
     Returns (first, last) exec nodes."""
     pcon = g.fn(f"{tag}PC", "GameplayStatics", "GetPlayerController", x, y + 200, {"PlayerIndex": ("i", 0)},
                 {"ReturnValue": "o:PlayerController"})
-    conv = g.fn(f"{tag}Mouse", "PlayerController", "ConvertMouseLocationToWorldSpace", x, y, outs={
+    conv = g.fn(f"{tag}Mouse", "PlayerController", "DeprojectMousePositionToWorld", x, y, outs={
         "WorldLocation": "v", "WorldDirection": "v", "ReturnValue": "b"}, pure=False)
     L(pcon["ReturnValue"], conv["self"])
     far = g.math(f"{tag}Far", "Multiply_VectorFloat", x + 260, y + 200, {"A": "v", "B": ("d", 100000.0)}, "v")
