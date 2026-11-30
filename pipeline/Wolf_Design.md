@@ -87,3 +87,25 @@ All numbers sit at the top of the two generators; change and re-run to rebuild t
   later). The 3D test uses his sword; a rod is a mesh swap when the opening is built in 3D.
 - Wolf-pup choice and "the pup returns" (proposed beat) come after this fight; the pup can be
   a scaled-down copy of the wolf model.
+
+## Real model, skeleton and moves (30 Nov 2026)
+- **Model:** generated on Sprixen from the family's wolf character sheet (Side view), model `cmx3os3ly0hghkt2tjra4vb4i`: 11,542 triangles, one material with 2K colour/normal/ORM textures.
+- **Size:** shoulder 75 cm (with the ruff), 1.25 m nose to tail tip, 0.80 m to the ear tips. Nose points -Y like Arthur, feet on the floor.
+- **Skeleton (33 bones):** root, pelvis, spine_01-03, neck_01-02, head, jaw, ear_l/r, tail_01-04; front legs scapula / upperarm / lowerarm / hand / finger; hind legs thigh / calf / foot / toe.
+- **Weights:** Blender heat weights, then rule fixes: the lower jaw moves alone (snarl and bite), ears move alone, the shoulder ruff follows the neck, nothing on the left side moves with a right-side bone.
+- **Moves (in place, 30 fps; the AI moves the wolf):**
+
+| Clip | Frames | Use |
+|---|---|---|
+| A_Wolf_Idle | 60 loop | waiting; breathing, tail sway, ear flick |
+| A_Wolf_Walk | 36 loop | slow walk (~0.4 m/s) |
+| A_Wolf_Trot | 16 loop | circling (~2.1 m/s) |
+| A_Wolf_Run | 13 loop | approach, gallop (~5.4 m/s) |
+| A_Wolf_Telegraph | 30 | the "roll now" warning: drops low, snarls, ears back |
+| A_Wolf_Lunge | 26 | coil, leap, jaw snaps at frame 12, land |
+| A_Wolf_Hit | 12 | flinch when struck |
+| A_Wolf_Howl | 75 | for story moments |
+| A_Wolf_Death | 30 | falls onto its side |
+
+- **Rebuild:** `pipeline/scripts/wolf/build_wolf.py` downloads the Sprixen model and reruns cleanup, skeleton, weights and moves. Move shapes live in `clips.py`.
+- **Next:** family look at the preview; then FBX export, import to `/Game/Creatures/Wolf/`, swap the stand-in blocks for the real mesh, and an animation blueprint that picks the clip from the wolf's State.

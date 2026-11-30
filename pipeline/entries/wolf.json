@@ -4,8 +4,8 @@
   "hero": false,
   "class": "enemy",
   "height_cm": 75,
-  "stage": "stand-in",
-  "version": 0,
+  "stage": "review",
+  "version": 1,
   "style": {
     "group": "creature",
     "accent": null,
@@ -24,16 +24,28 @@
   "unreal": {
     "asset": "/Game/Creatures/Wolf/BP_Wolf",
     "target_folder": "/Game/Creatures/Wolf/",
-    "model": "stand-in blocks (Visual component) until the model is chosen"
+    "model": "SK_Wolf (from Sprixen, rigged in Blender) - not yet imported; stand-in blocks still in BP_Wolf"
   },
   "animation": {
-    "family": "light/predator (lion source), quadruped 9-chain IK template"
+    "clips": {
+      "A_Wolf_Idle": "60 f loop",
+      "A_Wolf_Walk": "36 f loop, ~0.4 m/s",
+      "A_Wolf_Trot": "16 f loop, ~2.1 m/s (circling)",
+      "A_Wolf_Run": "13 f loop, gallop ~5.4 m/s (approach)",
+      "A_Wolf_Telegraph": "30 f, crouch + snarl, ends held",
+      "A_Wolf_Lunge": "26 f, coil / leap / bite (jaw snaps f12) / land",
+      "A_Wolf_Hit": "12 f",
+      "A_Wolf_Howl": "75 f",
+      "A_Wolf_Death": "30 f, falls onto its side"
+    },
+    "method": "procedural keys, legs placed by IK targets then baked, all in place (the AI moves the wolf), 30 fps"
   },
   "pipeline": {
     "log": [
       "2026-11-28: design + stand-in AI from the 2D wolf (pipeline/Wolf_Design.md). ue_wolf_setup.py + Wolf_AI_Nodes.txt ready; model source to be chosen (Blender by hand / Sprixen-Tripo with credits / Fab).",
       "2026-11-29: stand-in BP_Wolf built (/Game/Creatures/Wolf, block parts under Visual, tags Lockable+Enemy) with brain pasted; 3 placed at the farm wolf spawns in L_Farm_Blockout. Play-tested: idle/approach/circle/token/telegraph/lunge/bite/recover/stagger cycle works. Waiting on the user's reference picture/model for the real wolf.",
-      "2026-11-30: model generated from the user's character sheet (Side view) via Sprixen: 11,542 tris, 7,514 verts, 1 material, 110 loose pieces (fur clumps), 1.24 m long x 0.8 m tall as delivered (needs scaling to 75 cm shoulder). Looks right from all sides. Earlier tries: two from my base64 uploads came back broken (upload data corrupted), one from the whole sheet made every panel as tiny wolves. Next: cleanup, scale, quadruped skeleton, weights, animations."
+      "2026-11-30: model generated from the user's character sheet (Side view) via Sprixen: 11,542 tris, 7,514 verts, 1 material, 110 loose pieces (fur clumps), 1.24 m long x 0.8 m tall as delivered (needs scaling to 75 cm shoulder). Looks right from all sides. Earlier tries: two from my base64 uploads came back broken (upload data corrupted), one from the whole sheet made every panel as tiny wolves. Next: cleanup, scale, quadruped skeleton, weights, animations.",
+      "2026-11-30: cleaned and scaled (shoulder 75 cm), 33-bone quadruped skeleton built from measured landmarks, heat weights + rule fixes (jaw, ears, ruff, no left/right bleed); bend tests pass (jaw opens to a snarl without tearing). Nine in-place clips made: idle, walk, trot, run (gallop), warning crouch, lunge-bite, hit, howl, death; paws and tail checked against the floor every frame (within 1 cm). Preview GIF sent; waiting on the user's look before FBX export and Unreal import."
     ]
   },
   "source": {
@@ -41,5 +53,11 @@
     "sprixen_model_id": "cmx3os3ly0hghkt2tjra4vb4i",
     "reference": "user's wolf character sheet, Side view (Wolf_Side_for_3D.png)",
     "date": "2026-11-30"
+  },
+  "blender": {
+    "build": "pipeline/scripts/wolf/build_wolf.py (rebuilds everything from the Sprixen GLB)",
+    "skeleton": "SKEL_Wolf, 33 bones, nose to -Y, root at the floor",
+    "mesh": "11,542 tris, 1 material (2K colour / normal / ORM)",
+    "size": "shoulder 75 cm incl. ruff, 1.25 m nose to tail tip, 0.80 m to ear tips"
   }
 }
