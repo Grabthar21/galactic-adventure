@@ -43,8 +43,9 @@ L = g.link
 STATES = ["idle", "approach", "circle", "telegraph", "lunge", "recover", "stagger", "dying"]
 
 g.comment("Box", -120, -200, 5600, 2700,
-          "Wolf brain (port of the 2D wolf): idle > approach > circle > telegraph (crouch, red) > lunge > recover; "
-          "stagger when hit; 4 damage defeats it. Attack tokens on BP_Arthur.AttackersNow (max 2 attackers).")
+          "Wolf brain v2 (port of the 2D wolf): idle > approach > circle > telegraph > lunge > recover; stagger when hit; "
+          "4 damage defeats it. Each state plays its clip. Arthur's raised shield (facing the wolf) stops the bite. "
+          "Attack tokens on BP_Arthur.AttackersNow (max 2 attackers).")
 
 # ---------- shared values (pure) ----------
 pc = g.fn("PC", "GameplayStatics", "GetPlayerCharacter", 0, 1500, {"PlayerIndex": ("i", 0)}, {"ReturnValue": "o:Character"})
@@ -76,11 +77,25 @@ def gt(tag, a_pin, b, x, y, op="Greater_DoubleDouble"):
     return n
 
 
+ANIM_DIR = "/Game/Creatures/Wolf/Anims"
+STATE_ANIM = {  # state: (clip, loops)
+    "idle": ("A_Wolf_Idle", True), "approach": ("A_Wolf_Run", True), "circle": ("A_Wolf_Trot", True),
+    "telegraph": ("A_Wolf_Telegraph", False), "lunge": ("A_Wolf_Lunge", False), "recover": ("A_Wolf_Idle", True),
+    "stagger": ("A_Wolf_Hit", False), "dying": ("A_Wolf_Death", False)}
+wolf_mesh = g.get("WMesh", "Mesh", 0, 2350, "object", obj=ENGINE.format("SkeletalMeshComponent"), owner="Character")
+
+
 def to_state(tag, name, x, y):
+    """State = name, T = 0, then play that state's clip on the wolf's mesh. Returns (first, last)."""
     s = g.setv(f"S{tag}", "State", "n", x, y, value=name)
     t = g.setv(f"T{tag}", "T", "d", x + 260, y, value=0.0)
-    L(s["then"], t["execute"])
-    return s, t
+    clip, loops = STATE_ANIM[name]
+    play = g.fn(f"Anim{tag}", "SkeletalMeshComponent", "PlayAnimation", x + 520, y,
+                {"NewAnimToPlay": "o:AnimationAsset", "bLooping": ("b", loops)}, pure=False)
+    play["NewAnimToPlay"].default_object = f"{ANIM_DIR}/{clip}.{clip}"
+    L(wolf_mesh["Mesh"], play["self"])
+    L(s["then"], t["execute"]); L(t["then"], play["execute"])
+    return s, play
 
 
 def color(tag, rgb, x, y):
@@ -237,9 +252,39 @@ self_ref.pin("self", out=True, cat="object")
 bite = g.fn("BiteDmg", "GameplayStatics", "ApplyDamage", X2 + 1160, Y,
             {"DamagedActor": "o:Actor", "BaseDamage": ("f", 1.0), "DamageCauser": "o:Actor"}, {"ReturnValue": "f"}, pure=False)
 L(pc["ReturnValue"], bite["DamagedActor"]); L(self_ref["self"], bite["DamageCauser"])
-L(br_bite["then"], hit_on["execute"]); L(hit_on["then"], bite["execute"])
+GUARD = "/Game/Characters/ArthurPipeline/Combat/AM_ShieldGuard.AM_ShieldGuard"
+a_mesh = g.var("AMesh", "Mesh", "o:SkeletalMeshComponent", X2 + 640, Y + 420, owner_bp=ARTHUR)
+L(arthur["AsBP Arthur"], a_mesh["self"])
+a_anim = g.fn("AAnim", "SkeletalMeshComponent", "GetAnimInstance", X2 + 860, Y + 420, outs={"ReturnValue": "o:AnimInstance"})
+L(a_mesh["Mesh"], a_anim["self"])
+guarding = g.fn("Guarding", "AnimInstance", "Montage_IsPlaying", X2 + 1080, Y + 420, {"Montage": "o:AnimMontage"}, {"ReturnValue": "b"})
+guarding["Montage"].default_object = GUARD
+L(a_anim["ReturnValue"], guarding["self"])
+a_fwd = g.fn("AFwd", "Actor", "GetActorForwardVector", X2 + 860, Y + 560, outs={"ReturnValue": "v"})
+L(arthur["AsBP Arthur"], a_fwd["self"])
+back = g.math("Back", "Multiply_VectorFloat", X2 + 860, Y + 680, {"A": "v", "B": ("d", -1.0)}, "v")
+L(dirv["ReturnValue"], back["A"])
+facing = g.math("Facing", "Dot_VectorVector", X2 + 1080, Y + 600, {"A": "v", "B": "v"}, "d")
+L(a_fwd["ReturnValue"], facing["A"]); L(back["ReturnValue"], facing["B"])
+facing_q = gt("FacingQ", facing["ReturnValue"], 0.3, X2 + 1300, Y + 600, "GreaterEqual_DoubleDouble")
+blocked = g.math("Blocked", "BooleanAND", X2 + 1500, Y + 480, {"A": "b", "B": "b"}, "b")
+L(guarding["ReturnValue"], blocked["A"]); L(facing_q["ReturnValue"], blocked["B"])
+br_block = g.branch("Block", X2 + 1160, Y - 240)
+L(br_bite["then"], hit_on["execute"]); L(hit_on["then"], br_block["execute"])
+L(blocked["ReturnValue"], br_block["Condition"])
+L(br_block["else"], bite["execute"])
+bounce_v = g.math("BounceV", "Multiply_VectorFloat", X2 + 1420, Y - 100, {"A": "v", "B": ("d", -KNOCKBACK)}, "v")
+L(dirv["ReturnValue"], bounce_v["A"])
+bounce_up = g.math("BounceUp", "Add_VectorVector", X2 + 1640, Y - 100, {"A": "v", "B": ("v", (0, 0, 150))}, "v")
+L(bounce_v["ReturnValue"], bounce_up["A"])
+bounce = g.fn("Bounce", "Character", "LaunchCharacter", X2 + 1420, Y - 240,
+              {"LaunchVelocity": "v", "bXYOverride": ("b", True), "bZOverride": ("b", True)}, pure=False)
+L(bounce_up["ReturnValue"], bounce["LaunchVelocity"]); L(br_block["then"], bounce["execute"])
+said = g.fn("SayBlock", "KismetSystemLibrary", "PrintString", X2 + 1700, Y - 240,
+            {"InString": ("s", "Blocked"), "Duration": ("f", 1.0)}, pure=False)
+L(bounce["then"], said["execute"])
 br_land = g.branch("Land", X2 + 1460, Y)
-L(bite["then"], br_land["execute"]); L(br_bite["else"], br_land["execute"])
+L(bite["then"], br_land["execute"]); L(br_bite["else"], br_land["execute"]); L(said["then"], br_land["execute"])
 L(gt("LandT", t_get["T"], LUNGE_TIME, X2 + 1460, Y + 140, "GreaterEqual_DoubleDouble")["ReturnValue"], br_land["Condition"])
 rel1, rel1_out = release_token("1", X2 + 1720, Y)
 L(br_land["then"], rel1["execute"])
@@ -309,7 +354,7 @@ for p in rel2_out:
 L(dead_q["ReturnValue"], br_dead["Condition"])
 s_die, t_die = to_state("Die", "dying", 2760, Y - 120)
 dark = color("Dark", DARK, 3300, Y - 120)
-life = g.fn("Life", "Actor", "SetLifeSpan", 3600, Y - 120, {"InLifespan": ("f", 0.7)}, pure=False)
+life = g.fn("Life", "Actor", "SetLifeSpan", 3600, Y - 120, {"InLifespan": ("f", 2.5)}, pure=False)
 L(br_dead["then"], s_die["execute"])
 g.chain(t_die, dark, life)
 s_stg, _ = to_state("Stg", "stagger", 2760, Y + 120)
