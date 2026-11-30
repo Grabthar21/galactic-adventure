@@ -114,8 +114,8 @@ for i, (am, a, b, d) in enumerate(SWINGS, start=1):
 # ---------- taking a hit ----------
 HY = Y0 + 1250
 ev = g.event("CbDmg", "Actor", "ReceiveAnyDamage", X0, HY,
-             outs=[("Damage", "real", "float"), ("DamageType", "object", ""), ("InstigatedBy", "object", ""),
-                   ("DamageCauser", "object", "")])
+             outs=[("Damage", "real", "float"), ("DamageType", "object", "", ENGINE.format("DamageType")), ("InstigatedBy", "object", "", ENGINE.format("Controller")),
+                   ("DamageCauser", "object", "", ENGINE.format("Actor"))])
 roll_play = g.fn("CbRollPlay", "AnimInstance", "Montage_IsPlaying", X0 + 220, HY + 160, {"Montage": "o:AnimMontage"}, {"ReturnValue": "b"})
 roll_play["Montage"].default_object = ROLL
 roll_pos = g.fn("CbRollPos", "AnimInstance", "Montage_GetPosition", X0 + 220, HY + 260, {"Montage": "o:AnimMontage"}, {"ReturnValue": "f"})

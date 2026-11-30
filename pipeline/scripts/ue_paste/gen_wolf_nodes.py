@@ -315,8 +315,8 @@ L(br_stg["then"], grey2["execute"]); L(grey2["then"], s_circ3["execute"])
 # ---------- taking a hit ----------
 Y = -700
 ev = g.event("Dmg", "Actor", "ReceiveAnyDamage", 0, Y,
-             outs=[("Damage", "real", "float"), ("DamageType", "object", ""), ("InstigatedBy", "object", ""),
-                   ("DamageCauser", "object", "")])
+             outs=[("Damage", "real", "float"), ("DamageType", "object", "", ENGINE.format("DamageType")), ("InstigatedBy", "object", "", ENGINE.format("Controller")),
+                   ("DamageCauser", "object", "", ENGINE.format("Actor"))])
 is_dying = g.fn("IsDying", "KismetMathLibrary", "EqualEqual_NameName", 220, Y + 160,
                 {"A": "n", "B": ("n", "dying")}, {"ReturnValue": "b"})
 L(state_get["State"], is_dying["A"])

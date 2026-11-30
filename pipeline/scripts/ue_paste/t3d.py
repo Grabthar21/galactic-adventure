@@ -101,8 +101,10 @@ class Graph:
                  [f'EventReference=(MemberParent="{ENGINE.format(owner)}",MemberName="{member}")',
                   "bOverrideFunction=True"])
         n.pin("then", out=True)
-        for name, cat, sub in outs:
-            n.pin(name, out=True, cat=cat, sub=sub)
+        for o in outs:
+            name, cat, sub = o[:3]
+            kw = {"obj": o[3]} if len(o) > 3 else {}
+            n.pin(name, out=True, cat=cat, sub=sub, **kw)
         return n
 
     def branch(self, tag, x, y):
@@ -240,7 +242,7 @@ class G(Graph):
     def cast(self, tag, bp_class_path, display, x, y):
         """Pure cast to a Blueprint class. Output pin is 'As<display>'."""
         node = Node(self, "/Script/BlueprintGraph.K2Node_DynamicCast", self._n("DynamicCast", tag), x, y,
-                    [f'TargetType="{BPCLASS.format(bp_class_path)}"', "bIsPureCast=True"])
+                    [f'TargetType="{BPCLASS.format(bp_class_path)}"', "PureState=Pure"])
         node.pin("Object", cat="object")
         node.pin(f"As{display}", out=True, cat="object", obj=BPCLASS.format(bp_class_path))
         node.pin("bSuccess", out=True, cat="bool")
