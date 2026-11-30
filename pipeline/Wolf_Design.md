@@ -109,3 +109,9 @@ All numbers sit at the top of the two generators; change and re-run to rebuild t
 
 - **Rebuild:** `pipeline/scripts/wolf/build_wolf.py` downloads the Sprixen model and reruns cleanup, skeleton, weights and moves. Move shapes live in `clips.py`.
 - **Next:** family look at the preview; then FBX export, import to `/Game/Creatures/Wolf/`, swap the stand-in blocks for the real mesh, and an animation blueprint that picks the clip from the wolf's State.
+
+## In Unreal (30 Nov 2026)
+- `/Game/Creatures/Wolf/Model/`: SK_Wolf (+ SK_Wolf_Skeleton, physics asset), M_Wolf (colour, normal with green flipped, ORM: AO + roughness; specular 0.25), T_Wolf_D/N/ORM. Size checked: 41 x 124 x 80 cm.
+- `/Game/Creatures/Wolf/Anims/`: A_Wolf_Idle, Walk, Trot, Run, Telegraph, Lunge, Hit, Howl, Death (root motion off; the root bone carries the bob, crouch and the fall).
+- BP_Wolf: Mesh = SK_Wolf at z -42, yaw -90 (nose along the actor's forward), single-node Idle by default; the grey stand-in blocks are hidden (still there, unused).
+- Wolf brain v2 (`Wolf_AI_Nodes.txt`, 153 nodes) replaces v1: every state change plays its clip (idle/recover Idle, approach Run, circle Trot, telegraph Telegraph, lunge Lunge, stagger Hit, dying Death; lifespan 2.5 s so the fall shows) and a bite is stopped when Arthur's AM_ShieldGuard is playing and he faces the wolf (Wooden Shield blocks 2, a bite is 1): the wolf bounces back, "Blocked" shows.

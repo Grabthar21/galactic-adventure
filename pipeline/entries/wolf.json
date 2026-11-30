@@ -24,7 +24,7 @@
   "unreal": {
     "asset": "/Game/Creatures/Wolf/BP_Wolf",
     "target_folder": "/Game/Creatures/Wolf/",
-    "model": "SK_Wolf (from Sprixen, rigged in Blender) - not yet imported; stand-in blocks still in BP_Wolf"
+    "model": "SK_Wolf in BP_Wolf (stand-in blocks hidden)"
   },
   "animation": {
     "clips": {
@@ -45,7 +45,8 @@
       "2026-11-28: design + stand-in AI from the 2D wolf (pipeline/Wolf_Design.md). ue_wolf_setup.py + Wolf_AI_Nodes.txt ready; model source to be chosen (Blender by hand / Sprixen-Tripo with credits / Fab).",
       "2026-11-29: stand-in BP_Wolf built (/Game/Creatures/Wolf, block parts under Visual, tags Lockable+Enemy) with brain pasted; 3 placed at the farm wolf spawns in L_Farm_Blockout. Play-tested: idle/approach/circle/token/telegraph/lunge/bite/recover/stagger cycle works. Waiting on the user's reference picture/model for the real wolf.",
       "2026-11-30: model generated from the user's character sheet (Side view) via Sprixen: 11,542 tris, 7,514 verts, 1 material, 110 loose pieces (fur clumps), 1.24 m long x 0.8 m tall as delivered (needs scaling to 75 cm shoulder). Looks right from all sides. Earlier tries: two from my base64 uploads came back broken (upload data corrupted), one from the whole sheet made every panel as tiny wolves. Next: cleanup, scale, quadruped skeleton, weights, animations.",
-      "2026-11-30: cleaned and scaled (shoulder 75 cm), 33-bone quadruped skeleton built from measured landmarks, heat weights + rule fixes (jaw, ears, ruff, no left/right bleed); bend tests pass (jaw opens to a snarl without tearing). Nine in-place clips made: idle, walk, trot, run (gallop), warning crouch, lunge-bite, hit, howl, death; paws and tail checked against the floor every frame (within 1 cm). Preview GIF sent; waiting on the user's look before FBX export and Unreal import."
+      "2026-11-30: cleaned and scaled (shoulder 75 cm), 33-bone quadruped skeleton built from measured landmarks, heat weights + rule fixes (jaw, ears, ruff, no left/right bleed); bend tests pass (jaw opens to a snarl without tearing). Nine in-place clips made: idle, walk, trot, run (gallop), warning crouch, lunge-bite, hit, howl, death; paws and tail checked against the floor every frame (within 1 cm). Preview GIF sent; waiting on the user's look before FBX export and Unreal import.",
+      "2026-11-30: imported to Unreal (/Game/Creatures/Wolf/Model, /Anims), BP_Wolf mesh swapped, stand-in hidden; wolf brain v2 paste prepared (clips per state, shield blocks the bite). Paste by the family pending."
     ]
   },
   "source": {
