@@ -13,14 +13,18 @@ Run: python gen_arthur_topdown_nodes.py
 import os
 from t3d import G
 
-PITCH, YAW, DIST, FOV = -50.0, 45.0, 1350.0, 55.0
+# Framed like Diablo 4 / Path of Exile 2: steep fixed angle, long-ish lens (little edge stretch),
+# about 18 m of ground across the screen at Arthur, Arthur about a tenth of the screen height.
+# Mouse wheel switches between two zoom stops like Diablo 4 (close / default).
+PITCH, YAW, DIST, FOV = -55.0, 45.0, 2200.0, 45.0
+CLOSE = 1650.0
 LAG, ROT_LAG = 8.0, 8.0
 ARM = "SpringArmComponent"
 
 g = G("Top")
 L = g.link
 g.comment("Box", -100, -160, 4700, 1300,
-          "Top-down camera (Diablo-style): cursor shown, fixed angled camera 13.5 m away; Q / E turn it 90 degrees; "
+          "Top-down camera (Diablo-style): cursor shown, fixed angled camera 22 m away (mouse wheel: 16.5 m close-up); Q / E turn it 90 degrees; "
           "WASD follows the camera. Delete these nodes to return to the behind-the-shoulder camera.")
 
 pcon = g.fn("PC", "GameplayStatics", "GetPlayerController", 0, 300, {"PlayerIndex": ("i", 0)}, {"ReturnValue": "o:PlayerController"})
@@ -83,6 +87,13 @@ for key, delta, x in (("Q", -90.0, 500), ("E", 90.0, 2200)):
     L(pcon["ReturnValue"], sctrl["self"]); L(krot["ReturnValue"], sctrl["NewRotation"])
     # control rotation first: both read the boom before it turns (pure nodes re-run per use)
     L(k["Pressed"], sctrl["execute"]); L(sctrl["then"], srot["execute"])
+
+# ---------- mouse wheel: two zoom stops ----------
+for key, length, x in (("MouseScrollUp", CLOSE, 3900), ("MouseScrollDown", DIST, 3900)):
+    k = g.input_key(f"Key{key}", key, x, 640 if key.endswith("Up") else 860)
+    z = g.set(f"Zoom{key}", "TargetArmLength", x + 260, 640 if key.endswith("Up") else 860, "real", sub="float",
+              owner=ARM, value=f"{length:.6f}")
+    L(boom["CameraBoom"], z["self"]); L(k["Pressed"], z["execute"])
 
 if __name__ == "__main__":
     nodes, links = g.check()
