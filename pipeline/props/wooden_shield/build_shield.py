@@ -91,3 +91,8 @@ print("tris",sum(len(p.vertices)-2 for p in sh.data.polygons),"dims",tuple(round
 bpy.ops.wm.save_as_mainfile(filepath="/home/claude/shield/WoodenShield.blend")
 bpy.ops.export_scene.fbx(filepath="/home/claude/shield/SM_WoodenShield.fbx",use_selection=True,apply_unit_scale=True,
     apply_scale_options='FBX_SCALE_UNITS',mesh_smooth_type='FACE',path_mode='STRIP',bake_space_transform=False)
+
+# Unreal export (Arthur's cm recipe): geometry x100, scene unit scale 0.01, FBX_SCALE_NONE
+import mathutils
+sh.data.transform(mathutils.Matrix.Scale(100,4)); bpy.context.scene.unit_settings.scale_length=0.01
+bpy.ops.export_scene.fbx(filepath="/home/claude/shield/SM_WoodenShield.fbx",use_selection=True,apply_scale_options='FBX_SCALE_NONE',mesh_smooth_type='FACE',path_mode='STRIP')
