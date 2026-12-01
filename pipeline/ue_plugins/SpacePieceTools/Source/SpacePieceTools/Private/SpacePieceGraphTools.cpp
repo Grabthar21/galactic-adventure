@@ -346,10 +346,6 @@ FString USpacePieceGraphTools::ExportNodes(UBlueprint* Blueprint, const FString&
 	}
 	FString Text;
 	FEdGraphUtilities::ExportNodesToText(ToExport, Text);
-	for (UObject* Obj : ToExport)
-	{
-		CastChecked<UEdGraphNode>(Obj)->PostCopyNode();
-	}
 	return Text;
 }
 
