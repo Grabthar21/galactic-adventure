@@ -1,6 +1,6 @@
 """Builds Arthur_Block_Nodes.txt for BP_Arthur's Event Graph: hold Right Mouse to raise the shield.
 
-Pressed:  Arthur stops (MaxWalkSpeed 0), turns to where the camera looks, plays AM_ShieldGuard
+Pressed:  Arthur stops (MaxWalkSpeed 0), turns toward the held WASD direction (if any), plays AM_ShieldGuard
           (the sword-and-shield ready pose, held) and moves the shield to its upright guard spot.
 Released: guard ends (0.15 s blend), MaxWalkSpeed back to RUN_SPEED, shield back to its carry spot.
 The wolves check "AM_ShieldGuard playing and Arthur facing me" when they bite: the Wooden
@@ -11,6 +11,7 @@ Run: python gen_arthur_block_nodes.py -> Arthur_Block_Nodes.txt
 """
 import os
 from t3d import G, ENGINE
+from face_input import face_input
 
 GUARD = "/Game/Characters/ArthurPipeline/Combat/AM_ShieldGuard.AM_ShieldGuard"
 RUN_SPEED = 500.0
@@ -22,37 +23,32 @@ CMC = "CharacterMovementComponent"
 g = G("Block")
 L = g.link
 g.comment("Box", -100, -160, 2600, 760,
-          "Shield block (Right Mouse): hold to raise the Wooden Shield (stand still, face where the camera looks, shield upright). "
+          "Shield block (Right Mouse): hold to raise the Wooden Shield (stand still, shield upright). "
           "Wolves can't bite through it from the front.")
 key = g.input_key("Rmb", "RightMouseButton", 0, 0)
 cmc = g.get("Cmc", "CharacterMovement", 0, 300, "object", obj=ENGINE.format(CMC), owner="Character")
 
 stop = g.set("Stop", "MaxWalkSpeed", 300, 0, "real", sub="float", owner=CMC, value="0.000000")
 L(cmc["CharacterMovement"], stop["self"]); L(key["Pressed"], stop["execute"])
-# face where the camera looks (yaw only)
-crot = g.fn("CRot", "Pawn", "GetControlRotation", 560, 260, outs={"ReturnValue": "r"})
-brk = g.fn("Brk", "KismetMathLibrary", "BreakRotator", 780, 260, {"InRot": "r"}, {"Roll": "f", "Pitch": "f", "Yaw": "f"})
-L(crot["ReturnValue"], brk["InRot"])
-mk = g.fn("Mk", "KismetMathLibrary", "MakeRotator", 1000, 260, {"Roll": ("f", 0.0), "Pitch": ("f", 0.0), "Yaw": "f"}, {"ReturnValue": "r"})
-L(brk["Yaw"], mk["Yaw"])
-face = g.fn("Face", "Actor", "K2_SetActorRotation", 560, 0, {"NewRotation": "r", "bTeleportPhysics": ("b", False)},
-            {"ReturnValue": "b"}, pure=False)
-L(mk["ReturnValue"], face["NewRotation"]); L(stop["then"], face["execute"])
-guard = g.fn("Guard", "Character", "PlayAnimMontage", 860, 0, {"AnimMontage": "o:AnimMontage", "InPlayRate": ("f", 1.0)},
+# turn toward the held direction, if any
+steer, exits = face_input(g, "Aim", 560, 0)
+L(stop["then"], steer["execute"])
+guard = g.fn("Guard", "Character", "PlayAnimMontage", 1300, 0, {"AnimMontage": "o:AnimMontage", "InPlayRate": ("f", 1.0)},
              {"ReturnValue": "f"}, pure=False, self_ctx=True)
 guard["AnimMontage"].default_object = GUARD
-L(face["then"], guard["execute"])
+for e in exits:
+    L(e, guard["execute"])
 
 # the strap holds the shield along the forearm, which suits the arm hanging down; in the guard the
 # forearm crosses the chest, so move the shield to an upright, forward-facing guard spot while blocking
-shield = g.var("Shield", "Shield", "o:StaticMeshComponent", 1160, 300)
+shield = g.var("Shield", "Shield", "o:StaticMeshComponent", 1600, 300)
 def place(tag, x, y, loc, rot):
     n = g.fn(tag, "SceneComponent", "K2_SetRelativeLocationAndRotation", x, y,
              {"NewLocation": ("v", loc), "NewRotation": "r", "bSweep": ("b", False), "bTeleport": ("b", True)}, pure=False)
     n["NewRotation"].default = ",".join(f"{c:.6f}" for c in rot)
     L(shield["Shield"], n["self"])
     return n
-up = place("ShieldUp", 1160, 0, GUARD_LOC, GUARD_ROT)
+up = place("ShieldUp", 1600, 0, GUARD_LOC, GUARD_ROT)
 L(guard["then"], up["execute"])
 
 lower = g.fn("Lower", "Character", "StopAnimMontage", 300, 520, {"AnimMontage": "o:AnimMontage"}, pure=False, self_ctx=True)
