@@ -1,0 +1,19 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Space Piece Tools",
+	"Description": "Editor helpers so Python can list, paste, wire, delete and compile Blueprint graph nodes.",
+	"Category": "Editor",
+	"CreatedBy": "Space Piece",
+	"CanContainContent": false,
+	"EnabledByDefault": true,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "SpacePieceTools",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
+		}
+	]
+}
